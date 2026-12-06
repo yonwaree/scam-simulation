@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ILLUDO – Scam Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#2f5df5;--lb:#93b8ff;--tx:#1c2430;--mu:#667085;--bd:#dfe3ea;--er:#d92d20}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:15px/1.6 "Noto Sans Thai",system-ui,sans-serif;background:linear-gradient(135deg,#1b2559 0%,#22388a 50%,#2b2d7c 100%) fixed}
+.hide{display:none!important}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit}
+/* landing */
+.wrap{max-width:1000px;margin:0 auto;padding:56px 20px;text-align:center}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:6px 18px;border:1px solid #3a63f0;border-radius:99px;background:rgba(47,93,245,.18);color:#c9d9ff;font-size:14px}
+.badge svg{width:16px;height:16px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.25;margin:24px 0 16px}h1 span{color:var(--lb)}
+.sub{max-width:700px;margin:0 auto 32px;color:#c9d4f3;font-size:17px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.b1,.b2{padding:14px 28px;border-radius:12px;font-weight:700;cursor:pointer;font-size:16px}
+.b1{background:#fff;color:#1b2f8f;border:0}.b2{background:transparent;color:#fff;border:2px solid #4d7bff}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:56px 0 48px;text-align:left}
+.f{padding:22px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.f .ic{width:46px;height:46px;border-radius:12px;background:rgba(110,150,255,.3);display:grid;place-items:center;color:#bcd2ff;margin-bottom:16px}
+.f h3{margin:0 0 6px;font-size:16px}.f p{margin:0;color:#c3cdee;font-size:14px}
+h2.t{font-size:22px;margin:0 0 16px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pills span{padding:8px 20px;border-radius:99px;border:1px solid #3a63f0;background:#1f35a8;color:#bcd0ff;font-size:14px}
+/* auth card */
+.ac{max-width:440px;margin:60px auto;background:#fff;color:var(--tx);border-radius:28px;padding:36px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.logo{width:60px;height:60px;border-radius:16px;background:var(--ac);color:#fff;display:grid;place-items:center;margin:0 auto 16px}
+.logo svg{width:30px;height:30px}
+.ac h2{margin:0}.ac .s{color:var(--mu);margin:4px 0 24px}
+.fld{text-align:left;margin-bottom:14px}.fld label{display:block;font-weight:500;margin-bottom:6px;font-size:14px}
+.in{position:relative}
+.ac input,.card input,.card select,.card textarea{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:12px;background:#fff;color:var(--tx)}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#98a2b3;cursor:pointer;padding:4px}
+.bp{width:100%;padding:13px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;font-size:16px}
+.or{display:flex;align-items:center;gap:12px;color:#98a2b3;font-size:14px;margin:16px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--bd)}
+.gb{width:100%;padding:12px;border:2px solid var(--ac);border-radius:12px;background:#fff;color:var(--ac);font-weight:700;cursor:pointer;display:flex;gap:10px;justify-content:center;align-items:center}
+.gb svg{width:20px;height:20px}
+.lk{background:none;border:0;color:var(--ac);font-weight:700;cursor:pointer;padding:0}
+.ac .ft{color:var(--mu);margin:20px 0 0}
+.err{color:var(--er);font-size:14px;min-height:20px;margin:10px 0 0}
+/* app */
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 20px;background:rgba(10,16,50,.45);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.12)}
+nav b{margin-right:auto;display:flex;gap:8px;align-items:center}
+nav button{padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#dbe5ff;cursor:pointer}
+nav button.on{background:#fff;color:#1b2f8f;border-color:#fff}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:#fff;color:var(--tx);border-radius:20px;padding:20px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.row>*{flex:1 1 160px}
+.card button{padding:9px 16px;border-radius:10px;border:1px solid var(--bd);background:#fff;color:var(--tx);cursor:pointer}
+.card button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #edf0f4;white-space:nowrap}th{color:var(--mu);font-weight:500}
+.mu{color:var(--mu)}
+.bar{display:grid;grid-template-columns:minmax(130px,1.2fr) 2fr 48px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--ac)}.bar .tr{background:#eef2ff;border-radius:5px}
+.m{padding:9px 14px;border-radius:14px;margin:8px 0;max-width:92%}
+.u{background:var(--ac);color:#fff;margin-left:auto;width:fit-content}.b{background:#f3f5f9;border:1px solid var(--bd)}
+pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size:12px;border:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<!-- Landing -->
+<section id="land"><div class="wrap">
+  <span class="badge"><svg class="i"><use href="#shield"/></svg>AI-Powered Scam Simulation</span>
+  <h1>ฝึกรับมือมิจฉาชีพ<br><span>ก่อนเจอของจริง</span></h1>
+  <p class="sub">ระบบจำลองสถานการณ์มิจฉาชีพออนไลน์ ให้คุณฝึกตัดสินใจในสภาพแวดล้อมที่ปลอดภัย พร้อมวิเคราะห์ผลและถามข้อมูลจากฐานข้อมูลได้ด้วยภาษาธรรมชาติ</p>
+  <div class="cta"><button class="b1" id="lSign">เริ่มฝึกทักษะฟรี</button><button class="b2" id="lLog">เข้าสู่ระบบ</button></div>
+  <div class="feats">
+    <div class="f"><div class="ic"><svg class="i"><use href="#chat"/></svg></div><h3>ถามข้อมูลด้วยภาษาไทย</h3><p>แชทเชื่อม LLM กับฐานข้อมูลจริง แสดง SQL และตารางผลลัพธ์เป็นหลักฐาน</p></div>
+    <div class="f"><div class="ic"><svg class="i"><use href="#shield"/></svg></div><h3>ปลอดภัย 100%</h3><p>ฝึกในสภาพแวดล้อมจำลอง ไม่มีความเสี่ยงทางการเงินหรือข้อมูลส่วนตัวจริง</p></div>
+    <div class="f"><div class="ic"><svg class="i"><use href="#bars"/></svg></div><h3>วิเคราะห์ผลทันที</h3><p>ดูคะแนน ระดับความเสี่ยง และสถานการณ์ที่คนหลงเชื่อมากที่สุดจาก Dashboard</p></div>
+    <div class="f"><div class="ic"><svg class="i"><use href="#lock"/></svg></div><h3>30 สถานการณ์จริง</h3><p>ครอบคลุม 10 หมวดกลโกง แยกระดับ Easy, Medium และ Hard</p></div>
+  </div>
+  <h2 class="t">หมวดที่รองรับ</h2>
+  <div class="pills"><span>แก๊งคอลเซ็นเตอร์แอบอ้างเจ้าหน้าที่รัฐ</span><span>หลอกให้รักแล้วโอนเงิน</span><span>SMS/ลิงก์ปลอมขโมยข้อมูล</span><span>แอปดูดเงิน/รีโมตมือถือ</span><span>ซื้อขายสินค้าออนไลน์</span><span>แอบอ้างเป็นคนรู้จักยืมเงิน</span><span>หลอกลงทุน</span><span>เงินกู้ออนไลน์ปลอม</span><span>พัสดุตกค้าง/ขนส่งปลอม</span><span>หลอกทำงานออนไลน์</span></div>
+</div></section>
+
+<!-- Auth -->
+<section id="authv" class="hide"><div class="ac">
+  <div class="logo"><svg class="i"><use href="#shield"/></svg></div>
+  <h2 id="at">เข้าสู่ระบบ ILLUDO</h2><p class="s">ฝึกรับมือมิจฉาชีพในสภาพแวดล้อมที่ปลอดภัย</p>
+  <div class="fld hide" id="fnw"><label>ชื่อ-นามสกุล</label><input id="fn" placeholder="ชื่อของคุณ"></div>
+  <div class="fld"><label>อีเมล</label><input id="em" type="email" placeholder="example@email.com"></div>
+  <div class="fld"><label>รหัสผ่าน</label><div class="in"><input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)"><button class="eye" id="eye" type="button"><svg class="i"><use href="#eye"/></svg></button></div></div>
+  <button class="bp" id="go">เข้าสู่ระบบ</button>
+  <div class="or">หรือ</div>
+  <button class="gb" id="gg"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="gt">เข้าสู่ระบบด้วย Google</span></button>
+  <p class="err" id="am"></p>
+  <p class="ft"><span id="swt">ยังไม่มีบัญชี?</span> <button class="lk" id="sw">สมัครสมาชิก</button></p>
+  <p class="ft" style="margin-top:8px"><button class="lk" id="back" style="font-weight:400;color:var(--mu)">← กลับหน้าแรก</button></p>
+</div></section>
+
+<!-- App -->
+<section id="app" class="hide">
+  <nav><b><svg class="i"><use href="#shield"/></svg>ILLUDO</b>
+    <button class="t on" data-t="dash">Dashboard</button><button class="t" data-t="sc">สถานการณ์ (CRUD)</button><button class="t" data-t="chat">แชทถามข้อมูล</button><button id="out">ออกจากระบบ</button></nav>
+  <main>
+    <div id="dash">
+      <div class="card"><h3>สถานการณ์ที่ผู้ใช้หลงเชื่อมากที่สุด (% High risk)</h3><div id="bars"></div></div>
+      <div class="card"><h3>v_risk_level_by_scenario</h3><div id="v2"></div></div>
+      <div class="card"><h3>v_scenario_difficulty_summary</h3><div id="v3"></div></div>
+      <div class="card"><h3>v_user_simulation_stats (10 อันดับแรก)</h3><div id="v1"></div></div>
+    </div>
+    <div id="sc" class="hide">
+      <div class="card"><h3 id="ft">เพิ่มสถานการณ์</h3>
+        <div class="row"><select id="cat"></select><select id="dif"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+        <div class="row"><input id="ti" placeholder="ชื่อสถานการณ์"></div>
+        <div class="row"><textarea id="de" rows="2" placeholder="รายละเอียด"></textarea></div>
+        <div class="row"><button class="p" id="save">บันทึก</button><button id="cancel" class="hide">ยกเลิกการแก้ไข</button></div>
+        <p class="err" id="sm"></p></div>
+      <div class="card"><h3>รายการสถานการณ์</h3><div id="list" class="sc"></div></div>
+    </div>
+    <div id="chat" class="hide"><div class="card">
+      <div id="msgs"><p class="mu">ลองถาม เช่น "มีสถานการณ์ระดับ Hard อะไรบ้าง", "หมวดไหนมีคะแนนเฉลี่ยต่ำที่สุด", "ผู้ใช้ที่เล่นมากที่สุด 5 คน"</p></div>
+      <div class="row" style="margin-top:12px"><input id="q" placeholder="พิมพ์คำถามภาษาไทยหรืออังกฤษ"><button class="p" id="ask" style="flex:0 0 auto">ส่ง</button></div>
+    </div></div>
+  </main>
+</section>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-5M12 16V8M17 16v-3"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== ตั้งค่า: Supabase > Project Settings > API (ใส่ anon key เท่านั้น ห้ามใส่ service_role) =====
+const SUPABASE_URL = 'https://chctbzrkzdsfzwbqvkal.supabase.co/';
+const SUPABASE_ANON_KEY = 'sb_publishable_0C8iUvzE0S_s8aLkJRsvHQ_wFKEb7uu';
+// =====================================================================================================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tbl = r => r && r.length
+  ? `<div class="sc"><table><thead><tr>${Object.keys(r[0]).map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${Object.values(x).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  : '<p class="mu">ไม่มีข้อมูล</p>';
+
+// ---------- หน้า Landing / Auth ----------
+let mode = 'login';
+const view = v => ['land','authv','app'].forEach(i => $('#'+i).classList.toggle('hide', i !== v));
+function setMode(m) {
+  mode = m; const L = m === 'login';
+  $('#at').textContent = L ? 'เข้าสู่ระบบ ILLUDO' : 'สมัครสมาชิก ILLUDO';
+  $('#go').textContent = L ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+  $('#gt').textContent = L ? 'เข้าสู่ระบบด้วย Google' : 'สมัครด้วย Google';
+  $('#swt').textContent = L ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?';
+  $('#sw').textContent = L ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+  $('#fnw').classList.toggle('hide', L); $('#am').textContent = '';
+}
+$('#lSign').onclick = () => { setMode('signup'); view('authv'); };
+$('#lLog').onclick = () => { setMode('login'); view('authv'); };
+$('#sw').onclick = () => setMode(mode === 'login' ? 'signup' : 'login');
+$('#back').onclick = () => view('land');
+$('#eye').onclick = () => { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
+$('#go').onclick = async () => {
+  const email = $('#em').value.trim(), password = $('#pw').value; $('#am').textContent = '';
+  const r = mode === 'login'
+    ? await sb.auth.signInWithPassword({ email, password })
+    : await sb.auth.signUp({ email, password, options: { data: { full_name: $('#fn').value.trim() } } });
+  if (r.error) return $('#am').textContent = r.error.message;
+  if (!r.data.session) $('#am').textContent = 'สมัครสำเร็จ กรุณายืนยันอีเมลแล้วเข้าสู่ระบบ';
+};
+$('#gg').onclick = async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+  if (error) $('#am').textContent = error.message;
+};
+$('#out').onclick = () => sb.auth.signOut();
+
+// แถวใน public.users ถูกสร้างอัตโนมัติโดย trigger on_auth_user_created ของฐานข้อมูล จึงไม่ต้อง insert จากหน้าเว็บ
+sb.auth.onAuthStateChange(async (_e, s) => {
+  if (s) { view('app'); show('dash'); }
+  else if (!$('#app').classList.contains('hide')) view('land');
+});
+
+// ---------- Tabs ----------
+function show(t) {
+  ['dash','sc','chat'].forEach(i => $('#'+i).classList.toggle('hide', i !== t));
+  document.querySelectorAll('.t').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t === 'dash') loadDash(); if (t === 'sc') loadSc();
+}
+document.querySelectorAll('.t').forEach(b => b.onclick = () => show(b.dataset.t));
+
+// ---------- Dashboard (อ่านจาก View) ----------
+async function loadDash() {
+  const [a, b, c] = await Promise.all([
+    sb.from('v_user_simulation_stats').select('*').order('total_attempts', { ascending: false }).limit(10),
+    sb.from('v_risk_level_by_scenario').select('*').order('high_risk_pct', { ascending: false }).limit(10),
+    sb.from('v_scenario_difficulty_summary').select('*').order('category_name')
+  ]);
+  const R = (x, el) => $(el).innerHTML = x.error ? `<p class="err">${esc(x.error.message)}</p>` : tbl(x.data);
+  R(a, '#v1'); R(b, '#v2'); R(c, '#v3');
+  $('#bars').innerHTML = (b.data || []).slice(0, 8).map(r =>
+    `<div class="bar"><span>${esc(r.scenario_title)}</span><span class="tr"><i style="width:${r.high_risk_pct || 0}%"></i></span><b>${r.high_risk_pct ?? 0}%</b></div>`).join('');
+}
+
+// ---------- CRUD: scam_scenarios ----------
+let cats = [], rows = {}, editId = null;
+async function loadSc() {
+  if (!cats.length) cats = (await sb.from('scam_categories').select('id,name').order('name')).data || [];
+  $('#cat').innerHTML = cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const { data, error } = await sb.from('scam_scenarios')
+    .select('id,title,description,difficulty_level,category_id,scam_categories(name)').order('id', { ascending: false }).limit(100);
+  if (error) return $('#list').innerHTML = `<p class="err">${esc(error.message)}</p>`;
+  rows = Object.fromEntries(data.map(r => [r.id, r]));
+  $('#list').innerHTML = `<table><thead><tr><th>ID</th><th>ชื่อ</th><th>หมวด</th><th>ระดับ</th><th></th></tr></thead><tbody>${data.map(r =>
+    `<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${esc(r.scam_categories?.name)}</td><td>${esc(r.difficulty_level)}</td>
+     <td><button onclick="edit(${r.id})">แก้ไข</button> <button onclick="del(${r.id})">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+}
+function resetForm() { editId = null; $('#ti').value = ''; $('#de').value = ''; $('#ft').textContent = 'เพิ่มสถานการณ์'; $('#cancel').classList.add('hide'); }
+window.edit = id => {
+  const r = rows[id]; editId = id;
+  $('#cat').value = r.category_id; $('#dif').value = r.difficulty_level; $('#ti').value = r.title; $('#de').value = r.description || '';
+  $('#ft').textContent = 'แก้ไขสถานการณ์ #' + id; $('#cancel').classList.remove('hide'); scrollTo({ top: 0, behavior: 'smooth' });
+};
+window.del = async id => {
+  if (!confirm('ลบสถานการณ์ #' + id + ' ?')) return;
+  const { error } = await sb.from('scam_scenarios').delete().eq('id', id);
+  $('#sm').textContent = error ? 'ลบไม่ได้ (อาจมีผลการเล่นอ้างอิงอยู่): ' + error.message : ''; loadSc();
+};
+$('#cancel').onclick = resetForm;
+$('#save').onclick = async () => {
+  const p = { category_id: +$('#cat').value, difficulty_level: $('#dif').value, title: $('#ti').value.trim(), description: $('#de').value.trim() };
+  if (!p.title) return $('#sm').textContent = 'กรุณากรอกชื่อสถานการณ์';
+  const { error } = editId ? await sb.from('scam_scenarios').update(p).eq('id', editId) : await sb.from('scam_scenarios').insert(p);
+  $('#sm').textContent = error ? error.message : '';
+  if (!error) { resetForm(); loadSc(); }
+};
+
+// ---------- Chat (เรียก Edge Function ชื่อ "chat") ----------
+const add = (c, h) => { const d = document.createElement('div'); d.className = 'm ' + c; d.innerHTML = h; $('#msgs').appendChild(d); return d; };
+async function ask() {
+  const q = $('#q').value.trim(); if (!q) return;
+  $('#q').value = ''; add('u', esc(q));
+  const w = add('b', '<span class="mu">กำลังประมวลผล…</span>');
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SUPABASE_URL + '/functions/v1/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ question: q, source_app: 'simulation' })
+    });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    w.innerHTML = `<p style="margin:0 0 6px">${esc(j.answer)}</p><details><summary>SQL ที่ถูกสร้าง</summary><pre>${esc(j.sql)}</pre></details>${tbl(j.rows)}`;
+  } catch (e) { w.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$('#ask').onclick = ask; $('#q').onkeydown = e => { if (e.key === 'Enter') ask(); };
+</script>
+</body>
+</html>
