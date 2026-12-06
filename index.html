@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ILLUDO – Scam Simulation</title>
+<title>scam-simulation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +86,7 @@ pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size
 <!-- Auth -->
 <section id="authv" class="hide"><div class="ac">
   <div class="logo"><svg class="i"><use href="#shield"/></svg></div>
-  <h2 id="at">เข้าสู่ระบบ ILLUDO</h2><p class="s">ฝึกรับมือมิจฉาชีพในสภาพแวดล้อมที่ปลอดภัย</p>
+  <h2 id="at">เข้าสู่ระบบ scam-simulation</h2><p class="s">ฝึกรับมือมิจฉาชีพในสภาพแวดล้อมที่ปลอดภัย</p>
   <div class="fld hide" id="fnw"><label>ชื่อ-นามสกุล</label><input id="fn" placeholder="ชื่อของคุณ"></div>
   <div class="fld"><label>อีเมล</label><input id="em" type="email" placeholder="example@email.com"></div>
   <div class="fld"><label>รหัสผ่าน</label><div class="in"><input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)"><button class="eye" id="eye" type="button"><svg class="i"><use href="#eye"/></svg></button></div></div>
@@ -100,7 +100,7 @@ pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size
 
 <!-- App -->
 <section id="app" class="hide">
-  <nav><b><svg class="i"><use href="#shield"/></svg>ILLUDO</b>
+  <nav><b><svg class="i"><use href="#shield"/></svg>scam-simulation</b>
     <button class="t on" data-t="dash">Dashboard</button><button class="t" data-t="sc">สถานการณ์ (CRUD)</button><button class="t" data-t="chat">แชทถามข้อมูล</button><button id="out">ออกจากระบบ</button></nav>
   <main>
     <div id="dash">
@@ -136,8 +136,8 @@ pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // ===== ตั้งค่า: Supabase > Project Settings > API (ใส่ anon key เท่านั้น ห้ามใส่ service_role) =====
-const SUPABASE_URL = 'https://chctbzrkzdsfzwbqvkal.supabase.co/';
-const SUPABASE_ANON_KEY = 'sb_publishable_0C8iUvzE0S_s8aLkJRsvHQ_wFKEb7uu';
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 // =====================================================================================================
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
@@ -151,7 +151,7 @@ let mode = 'login';
 const view = v => ['land','authv','app'].forEach(i => $('#'+i).classList.toggle('hide', i !== v));
 function setMode(m) {
   mode = m; const L = m === 'login';
-  $('#at').textContent = L ? 'เข้าสู่ระบบ ILLUDO' : 'สมัครสมาชิก ILLUDO';
+  $('#at').textContent = L ? 'เข้าสู่ระบบ scam-simulation' : 'สมัครสมาชิก scam-simulation';
   $('#go').textContent = L ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
   $('#gt').textContent = L ? 'เข้าสู่ระบบด้วย Google' : 'สมัครด้วย Google';
   $('#swt').textContent = L ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?';
@@ -179,12 +179,28 @@ $('#out').onclick = () => sb.auth.signOut();
 
 // แถวใน public.users ถูกสร้างอัตโนมัติโดย trigger on_auth_user_created ของฐานข้อมูล จึงไม่ต้อง insert จากหน้าเว็บ
 sb.auth.onAuthStateChange(async (_e, s) => {
-  if (s) { view('app'); show('dash'); }
-  else if (!$('#app').classList.contains('hide')) view('land');
+  if (s) { view('app'); await checkStaff(); show('dash'); }
+  else { isStaff = false; if (!$('#app').classList.contains('hide')) view('land'); }
 });
+
+// ---------- สิทธิ์: แสดงแท็บ CRUD เฉพาะ staff (ตรงกับ policy ของฐานข้อมูล is_staff()) ----------
+let isStaff = false;
+async function checkStaff() {
+  let ok = false;
+  const r = await sb.rpc('is_staff');
+  if (!r.error) ok = !!r.data;
+  else {
+    const { data: { user } } = await sb.auth.getUser();
+    const { data } = await sb.from('users').select('role').eq('auth_id', user.id).maybeSingle();
+    ok = ['admin', 'analyst'].includes(data?.role);
+  }
+  isStaff = ok;
+  document.querySelector('.t[data-t="sc"]').classList.toggle('hide', !ok);
+}
 
 // ---------- Tabs ----------
 function show(t) {
+  if (t === 'sc' && !isStaff) t = 'dash';
   ['dash','sc','chat'].forEach(i => $('#'+i).classList.toggle('hide', i !== t));
   document.querySelectorAll('.t').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t === 'dash') loadDash(); if (t === 'sc') loadSc();
@@ -225,16 +241,17 @@ window.edit = id => {
 };
 window.del = async id => {
   if (!confirm('ลบสถานการณ์ #' + id + ' ?')) return;
-  const { error } = await sb.from('scam_scenarios').delete().eq('id', id);
-  $('#sm').textContent = error ? 'ลบไม่ได้ (อาจมีผลการเล่นอ้างอิงอยู่): ' + error.message : ''; loadSc();
+  const { data, error } = await sb.from('scam_scenarios').delete().eq('id', id).select();
+  $('#sm').textContent = error ? 'ลบไม่ได้ (มีข้อมูลอื่นอ้างอิงอยู่): ' + error.message
+    : (!data.length ? 'ลบไม่ได้: ไม่มีสิทธิ์ (ต้องเป็นบัญชี admin/staff)' : ''); loadSc();
 };
 $('#cancel').onclick = resetForm;
 $('#save').onclick = async () => {
   const p = { category_id: +$('#cat').value, difficulty_level: $('#dif').value, title: $('#ti').value.trim(), description: $('#de').value.trim() };
   if (!p.title) return $('#sm').textContent = 'กรุณากรอกชื่อสถานการณ์';
-  const { error } = editId ? await sb.from('scam_scenarios').update(p).eq('id', editId) : await sb.from('scam_scenarios').insert(p);
-  $('#sm').textContent = error ? error.message : '';
-  if (!error) { resetForm(); loadSc(); }
+  const { data, error } = editId ? await sb.from('scam_scenarios').update(p).eq('id', editId).select() : await sb.from('scam_scenarios').insert(p).select();
+  $('#sm').textContent = error ? error.message : (!data.length ? 'บันทึกไม่ได้: ไม่มีสิทธิ์ (ต้องเป็นบัญชี admin/staff)' : '');
+  if (!error && data.length) { resetForm(); loadSc(); }
 };
 
 // ---------- Chat (เรียก Edge Function ชื่อ "chat") ----------
