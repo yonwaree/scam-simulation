@@ -178,9 +178,15 @@ $('#gg').onclick = async () => {
 $('#out').onclick = () => sb.auth.signOut();
 
 // แถวใน public.users ถูกสร้างอัตโนมัติโดย trigger on_auth_user_created ของฐานข้อมูล จึงไม่ต้อง insert จากหน้าเว็บ
-sb.auth.onAuthStateChange(async (_e, s) => {
-  if (s) { view('app'); await checkStaff(); show('dash'); }
-  else { isStaff = false; if (!$('#app').classList.contains('hide')) view('land'); }
+// หมายเหตุ: ห้ามเรียก Supabase แบบ await ภายใน callback นี้ (จะค้าง) จึงเลื่อนไปทำหลัง callback จบด้วย setTimeout
+sb.auth.onAuthStateChange((_e, s) => {
+  if (s) {
+    view('app');
+    setTimeout(async () => { await checkStaff(); show('dash'); }, 0);
+  } else {
+    isStaff = false;
+    if (!$('#app').classList.contains('hide')) view('land');
+  }
 });
 
 // ---------- สิทธิ์: แสดงแท็บ CRUD เฉพาะ staff (ตรงกับ policy ของฐานข้อมูล is_staff()) ----------
