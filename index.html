@@ -193,8 +193,10 @@ function setMode(m) {
   $('#sw').textContent = L ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
   $('#fnw').classList.toggle('hide', L); $('#am').textContent = '';
 }
-$('#lSign').onclick = () => { setMode('signup'); view('authv'); };
-$('#lLog').onclick = () => { setMode('login'); view('authv'); };
+// ล็อกอิน/สมัครทำที่เว็บหลัก (ของเพื่อน) แล้วส่ง session มาที่นี่ ดู ssoFromHash ด้านล่าง
+const MAIN_SITE = 'https://scamdatamarketplace.vercel.app/';
+$('#lSign').onclick = () => { location.href = MAIN_SITE; };
+$('#lLog').onclick = () => { location.href = MAIN_SITE; };
 $('#sw').onclick = () => setMode(mode === 'login' ? 'signup' : 'login');
 $('#back').onclick = () => view('land');
 $('#eye').onclick = () => { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
@@ -206,10 +208,20 @@ $('#go').onclick = async () => {
   if (r.error) return $('#am').textContent = r.error.message;
   if (!r.data.session) $('#am').textContent = 'สมัครสำเร็จ กรุณายืนยันอีเมลแล้วเข้าสู่ระบบ';
 };
-$('#out').onclick = () => sb.auth.signOut();
+$('#out').onclick = async () => { await sb.auth.signOut(); location.href = MAIN_SITE; };
 
 // แถวใน public.users ถูกสร้างอัตโนมัติโดย trigger on_auth_user_created ของฐานข้อมูล จึงไม่ต้อง insert จากหน้าเว็บ
 // หมายเหตุ: ห้ามเรียก Supabase แบบ await ภายใน callback นี้ (จะค้าง) จึงเลื่อนไปทำหลัง callback จบด้วย setTimeout
+// SSO จากเว็บเพื่อน: ลิงก์แบบ https://scam-simulation.vercel.app/#access_token=...&refresh_token=... (โปรเจกต์ Supabase เดียวกัน)
+// อ่าน token จาก hash -> ตั้ง session -> ลบ token ออกจาก URL ทันที แล้วเข้าหน้าเล่นเลย ไม่ต้องล็อกอินซ้ำ
+(function ssoFromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const at = h.get('access_token'), rt = h.get('refresh_token');
+  if (!at || !rt) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  sb.auth.setSession({ access_token: at, refresh_token: rt }).catch(() => {});
+})();
+
 sb.auth.onAuthStateChange((_e, s) => {
   if (s) {
     view('app');
