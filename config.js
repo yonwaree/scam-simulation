@@ -2,5 +2,5 @@
 // (Publishable/anon key เปิดเผยได้ แต่ห้ามใส่ Secret key หรือ Gemini key)
 window.APP_CONFIG = {
   SUPABASE_URL: 'https://chctbzrkzdsfzwbqvkal.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY'
+  SUPABASE_ANON_KEY: 'sb_publishable_hVUTqdrM9BcPA348vIAvZw_KlSrC-po'
 };
