@@ -350,7 +350,10 @@ async function ask() {
       body: JSON.stringify({ question: q, source_app: 'simulation' })
     });
     const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
-    w.innerHTML = `<p style="margin:0 0 6px">${esc(j.answer)}</p><details><summary>SQL ที่ถูกสร้าง</summary><pre>${esc(j.sql)}</pre></details>${tbl(j.rows)}`;
+    const hasSql = j.sql && j.sql !== '-';
+    w.innerHTML = `<p style="margin:0 0 6px">${esc(j.answer)}</p>` +
+      (hasSql ? `<details><summary>SQL ที่ถูกสร้าง</summary><pre>${esc(j.sql)}</pre></details>` : '') +
+      (hasSql ? tbl(j.rows) : '');
   } catch (e) { w.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $('#ask').onclick = ask; $('#q').onkeydown = e => { if (e.key === 'Enter') ask(); };
