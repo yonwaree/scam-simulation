@@ -161,7 +161,7 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
 <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg>
 
-<footer>AIE313 Database System · Supabase + Gemini</footer>
+<footer>โครงงานวิชา AIE313 Database System · Supabase + Gemini</footer>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -370,7 +370,7 @@ const add = (c, h) => { const d = document.createElement('div'); d.className = '
 async function ask() {
   const q = $('#q').value.trim(); if (!q) return;
   $('#q').value = ''; add('u', esc(q));
-  const w = add('b', '<span class="mu">กำลังประมวลผล…</span>');
+  const w = add('b', '<span class="mu">agent กำลังวิเคราะห์…</span>');
   try {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(SUPABASE_URL + '/functions/v1/chat', {
@@ -380,8 +380,10 @@ async function ask() {
     });
     const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
     const hasSql = j.sql && j.sql !== '-';
+    const st = (j.steps || []).map((x, i) => `<li>${esc(x.tool)}${x.sql ? ': <code>' + esc(x.sql) + '</code>' : ''}${x.rows != null ? ' → ' + x.rows + ' แถว' : ''}${x.error ? ' ⚠️ ' + esc(x.error) : ''}</li>`).join('');
     w.innerHTML = `<p style="margin:0 0 6px">${esc(j.answer)}</p>` +
-      (hasSql ? `<details><summary>SQL ที่ถูกสร้าง</summary><pre>${esc(j.sql)}</pre></details>` : '') +
+      (st ? `<details><summary>ขั้นตอนที่ agent ทำ (${j.steps.length})</summary><ol style="margin:6px 0;padding-left:20px;font-size:13px">${st}</ol></details>` : '') +
+      (hasSql ? `<details><summary>SQL ล่าสุดที่รัน</summary><pre>${esc(j.sql)}</pre></details>` : '') +
       (hasSql ? tbl(j.rows) : '');
   } catch (e) { w.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
