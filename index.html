@@ -122,6 +122,9 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
   <main>
     <div id="play" class="hide">
       <div class="card" id="psetup"><h3>เลือกสถานการณ์ที่จะฝึก</h3>
+        <label class="mu" style="display:block;margin:0 0 4px">ระดับความยาก</label>
+        <select id="scDif" style="width:100%;margin-bottom:10px"><option value="">ทุกระดับ</option><option value="Easy">Easy (ง่าย)</option><option value="Medium">Medium (กลาง)</option><option value="Hard">Hard (ยาก)</option></select>
+        <label class="mu" style="display:block;margin:0 0 4px">ชื่อสถานการณ์</label>
         <div class="row"><select id="scSel"></select><button class="p" id="pStart" style="flex:0 0 auto">เริ่มเล่น</button></div>
         <div id="scInfo" class="mu" style="margin:8px 0"></div>
         <p class="mu" style="margin:0">AI รับบทมิจฉาชีพคุยกับคุณ 5 รอบ ตอบให้ปลอดภัยที่สุด ระบบจะให้คะแนนและบันทึกผลลงฐานข้อมูล</p></div>
@@ -161,7 +164,7 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
 <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg>
 
-<footer>โครงงานวิชา AIE313 Database System · Supabase + Gemini</footer>
+<footer>AIE313 Database System · Supabase + Gemini</footer>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -298,11 +301,18 @@ $('#save').onclick = async () => {
 
 // ---------- เล่นจำลองสถานการณ์ (เรียก Edge Function "play") ----------
 let G = null;
+function fillScn() {
+  const d = $('#scDif').value;
+  const list = Object.values(window.SCM || {}).filter(r => !d || r.difficulty_level === d);
+  $('#scSel').innerHTML = list.map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join('') || '<option value="">ไม่มีสถานการณ์ในระดับนี้</option>';
+  showInfo();
+}
+$('#scDif').onchange = fillScn;
 async function loadPlay() {
   if (!$('#scSel').options.length) {
     const { data } = await sb.from('scam_scenarios').select('id,title,description,difficulty_level,scam_categories(name)').order('id');
     window.SCM = Object.fromEntries((data || []).map(r => [r.id, r]));
-    $('#scSel').innerHTML = (data || []).map(r => `<option value="${r.id}">[${r.difficulty_level}] ${esc(r.title)} — ${esc(r.scam_categories?.name)}</option>`).join('');
+    fillScn();
   }
   showInfo();
   loadHist();
@@ -321,7 +331,7 @@ function showInfo() { const r = window.SCM?.[$('#scSel').value]; $('#scInfo').in
 $('#scSel').onchange = showInfo;
 function setProg(done) { const n = G.hist.length; $('#pprog').textContent = done ? 'จบเกม' : `รอบที่ ${n + 1} / 5 · ตอบปลอดภัย ${G.hist.filter(h => h.safe).length}/${n}`; $('#pbar').style.width = (done ? 100 : n * 20) + '%'; }
 $('#pStart').onclick = async () => {
-  const id = +$('#scSel').value; $('#pmsgs').innerHTML = ''; $('#pres').innerHTML = '';
+  const id = +$('#scSel').value; if (!id) return; $('#pmsgs').innerHTML = ''; $('#pres').innerHTML = '';
   $('#psetup').classList.add('hide'); $('#pplay').classList.remove('hide'); $('#pinput').classList.remove('hide');
   const w = bub('b', '<span class="mu">กำลังเริ่มบทสนทนา…</span>');
   try {
@@ -332,14 +342,14 @@ $('#pStart').onclick = async () => {
 };
 async function sendPlay() {
   const txt = $('#pIn').value.trim(); if (!txt || !G || G.busy) return;
-  $('#pIn').value = ''; G.busy = true; bub('u', esc(txt));
+  $('#pIn').value = ''; G.busy = true; const ub = bub('u', esc(txt));
   const w = bub('b', '<span class="mu">กำลังประเมินคำตอบ…</span>');
   try {
     const j = await callPlay({ action: 'turn', scenario_id: G.id, history: G.hist, scam: G.cur, reply: txt, duration: Math.round((Date.now() - G.t0) / 1000) });
     G.hist.push({ scam: G.cur, user: txt, feedback: j.feedback, safe: j.safe });
     w.className = 'm ' + (j.safe ? 'ok' : 'bad'); w.innerHTML = (j.safe ? '✅ ' : '⚠️ ') + esc(j.feedback);
     setProg(j.done); if (j.done) endPlay(j.result); else { G.cur = j.next; bub('b', '🕵️ ' + esc(j.next)); }
-  } catch (e) { w.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  } catch (e) { ub.remove(); $('#pIn').value = txt; w.innerHTML = `<span class="err">${esc(e.message)} — กดส่งอีกครั้งได้เลย (คำตอบของคุณยังอยู่ในช่องพิมพ์)</span>`; }
   if (G) G.busy = false;
 }
 $('#pSend').onclick = sendPlay; $('#pIn').onkeydown = e => { if (e.key === 'Enter') sendPlay(); };
