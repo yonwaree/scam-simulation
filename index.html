@@ -93,8 +93,6 @@ pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size
   <div class="fld"><label>อีเมล</label><input id="em" type="email" placeholder="example@email.com"></div>
   <div class="fld"><label>รหัสผ่าน</label><div class="in"><input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)"><button class="eye" id="eye" type="button"><svg class="i"><use href="#eye"/></svg></button></div></div>
   <button class="bp" id="go">เข้าสู่ระบบ</button>
-  <div class="or">หรือ</div>
-  <button class="gb" id="gg"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="gt">เข้าสู่ระบบด้วย Google</span></button>
   <p class="err" id="am"></p>
   <p class="ft"><span id="swt">ยังไม่มีบัญชี?</span> <button class="lk" id="sw">สมัครสมาชิก</button></p>
   <p class="ft" style="margin-top:8px"><button class="lk" id="back" style="font-weight:400;color:var(--mu)">← กลับหน้าแรก</button></p>
@@ -164,7 +162,6 @@ function setMode(m) {
   mode = m; const L = m === 'login';
   $('#at').textContent = L ? 'เข้าสู่ระบบ scam-simulation' : 'สมัครสมาชิก scam-simulation';
   $('#go').textContent = L ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
-  $('#gt').textContent = L ? 'เข้าสู่ระบบด้วย Google' : 'สมัครด้วย Google';
   $('#swt').textContent = L ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?';
   $('#sw').textContent = L ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
   $('#fnw').classList.toggle('hide', L); $('#am').textContent = '';
@@ -181,10 +178,6 @@ $('#go').onclick = async () => {
     : await sb.auth.signUp({ email, password, options: { data: { full_name: $('#fn').value.trim() } } });
   if (r.error) return $('#am').textContent = r.error.message;
   if (!r.data.session) $('#am').textContent = 'สมัครสำเร็จ กรุณายืนยันอีเมลแล้วเข้าสู่ระบบ';
-};
-$('#gg').onclick = async () => {
-  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
-  if (error) $('#am').textContent = error.message;
 };
 $('#out').onclick = () => sb.auth.signOut();
 
