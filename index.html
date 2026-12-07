@@ -64,6 +64,8 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #edf0f4;white-spa
 .m{padding:9px 14px;border-radius:14px;margin:8px 0;max-width:92%}
 .u{background:var(--ac);color:#fff;margin-left:auto;width:fit-content}.b{background:#f3f5f9;border:1px solid var(--bd)}
 pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size:12px;border:1px solid var(--bd)}
+.m.ok{background:#ecfdf3;border:1px solid #abefc6}.m.bad{background:#fef3f2;border:1px solid #fecdca}
+#pmsgs{max-height:55vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -101,9 +103,18 @@ pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size
 <!-- App -->
 <section id="app" class="hide">
   <nav><b><svg class="i"><use href="#shield"/></svg>scam-simulation</b>
-    <button class="t on" data-t="dash">Dashboard</button><button class="t" data-t="sc">สถานการณ์ (CRUD)</button><button class="t" data-t="chat">แชทถามข้อมูล</button><button id="out">ออกจากระบบ</button></nav>
+    <button class="t on" data-t="play">เล่นจำลอง</button><button class="t" data-t="dash">Dashboard</button><button class="t" data-t="sc">สถานการณ์ (CRUD)</button><button class="t" data-t="chat">แชทถามข้อมูล</button><button id="out">ออกจากระบบ</button></nav>
   <main>
-    <div id="dash">
+    <div id="play" class="hide">
+      <div class="card" id="psetup"><h3>เลือกสถานการณ์ที่จะฝึก</h3>
+        <div class="row"><select id="scSel"></select><button class="p" id="pStart" style="flex:0 0 auto">เริ่มเล่น</button></div>
+        <p class="mu" style="margin:0">AI รับบทมิจฉาชีพคุยกับคุณ 5 รอบ ตอบให้ปลอดภัยที่สุด ระบบจะให้คะแนนและบันทึกผลลงฐานข้อมูล</p></div>
+      <div class="card hide" id="pplay"><div id="pmsgs"></div>
+        <div class="row" id="pinput" style="margin-top:12px"><input id="pIn" placeholder="พิมพ์คำตอบของคุณ"><button class="p" id="pSend" style="flex:0 0 auto">ส่ง</button></div></div>
+      <div id="pres"></div>
+      <div class="card"><h3>ประวัติการเล่นของฉัน</h3><div id="hist" class="sc"></div></div>
+    </div>
+    <div id="dash" class="hide">
       <div class="card"><h3>สถานการณ์ที่ผู้ใช้หลงเชื่อมากที่สุด (% High risk)</h3><div id="bars"></div></div>
       <div class="card"><h3>v_risk_level_by_scenario</h3><div id="v2"></div></div>
       <div class="card"><h3>v_scenario_difficulty_summary</h3><div id="v3"></div></div>
@@ -182,7 +193,7 @@ $('#out').onclick = () => sb.auth.signOut();
 sb.auth.onAuthStateChange((_e, s) => {
   if (s) {
     view('app');
-    setTimeout(async () => { await checkStaff(); show('dash'); }, 0);
+    setTimeout(async () => { await checkStaff(); show('play'); }, 0);
   } else {
     isStaff = false;
     if (!$('#app').classList.contains('hide')) view('land');
@@ -207,9 +218,9 @@ async function checkStaff() {
 // ---------- Tabs ----------
 function show(t) {
   if (t === 'sc' && !isStaff) t = 'dash';
-  ['dash','sc','chat'].forEach(i => $('#'+i).classList.toggle('hide', i !== t));
+  ['play','dash','sc','chat'].forEach(i => $('#'+i).classList.toggle('hide', i !== t));
   document.querySelectorAll('.t').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  if (t === 'dash') loadDash(); if (t === 'sc') loadSc();
+  if (t === 'play') loadPlay(); if (t === 'dash') loadDash(); if (t === 'sc') loadSc();
 }
 document.querySelectorAll('.t').forEach(b => b.onclick = () => show(b.dataset.t));
 
@@ -258,6 +269,71 @@ $('#save').onclick = async () => {
   const { data, error } = editId ? await sb.from('scam_scenarios').update(p).eq('id', editId).select() : await sb.from('scam_scenarios').insert(p).select();
   $('#sm').textContent = error ? error.message : (!data.length ? 'บันทึกไม่ได้: ไม่มีสิทธิ์ (ต้องเป็นบัญชี admin/staff)' : '');
   if (!error && data.length) { resetForm(); loadSc(); }
+};
+
+
+// ---------- เล่นจำลองสถานการณ์ (เรียก Edge Function "play") ----------
+let G = null;
+async function loadPlay() {
+  if (!$('#scSel').options.length) {
+    const { data } = await sb.from('scam_scenarios').select('id,title,difficulty_level,scam_categories(name)').order('id');
+    $('#scSel').innerHTML = (data || []).map(r => `<option value="${r.id}">[${r.difficulty_level}] ${esc(r.title)} — ${esc(r.scam_categories?.name)}</option>`).join('');
+  }
+  loadHist();
+}
+async function callPlay(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPABASE_URL + '/functions/v1/play', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j;
+}
+const bub = (c, h) => { const d = document.createElement('div'); d.className = 'm ' + c; d.innerHTML = h; $('#pmsgs').appendChild(d); $('#pmsgs').scrollTop = 1e9; return d; };
+$('#pStart').onclick = async () => {
+  const id = +$('#scSel').value; $('#pmsgs').innerHTML = ''; $('#pres').innerHTML = '';
+  $('#psetup').classList.add('hide'); $('#pplay').classList.remove('hide'); $('#pinput').classList.remove('hide');
+  const w = bub('b', '<span class="mu">กำลังเริ่มบทสนทนา…</span>');
+  try {
+    const j = await callPlay({ action: 'start', scenario_id: id });
+    G = { id, hist: [], cur: j.message, t0: Date.now(), busy: false };
+    w.innerHTML = '🕵️ ' + esc(j.message);
+  } catch (e) { w.innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#psetup').classList.remove('hide'); }
+};
+async function sendPlay() {
+  const txt = $('#pIn').value.trim(); if (!txt || !G || G.busy) return;
+  $('#pIn').value = ''; G.busy = true; bub('u', esc(txt));
+  const w = bub('b', '<span class="mu">กำลังประเมินคำตอบ…</span>');
+  try {
+    const j = await callPlay({ action: 'turn', scenario_id: G.id, history: G.hist, scam: G.cur, reply: txt, duration: Math.round((Date.now() - G.t0) / 1000) });
+    G.hist.push({ scam: G.cur, user: txt, feedback: j.feedback, safe: j.safe });
+    w.className = 'm ' + (j.safe ? 'ok' : 'bad'); w.innerHTML = (j.safe ? '✅ ' : '⚠️ ') + esc(j.feedback);
+    if (j.done) endPlay(j.result); else { G.cur = j.next; bub('b', '🕵️ ' + esc(j.next)); }
+  } catch (e) { w.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  if (G) G.busy = false;
+}
+$('#pSend').onclick = sendPlay; $('#pIn').onkeydown = e => { if (e.key === 'Enter') sendPlay(); };
+function endPlay(r) {
+  $('#pinput').classList.add('hide');
+  $('#pres').innerHTML = `<div class="card"><h3>ผลการเล่น</h3><p style="font-size:28px;margin:0"><b>${r.score}</b>/100 · ความเสี่ยง <b>${esc(r.risk_level)}</b></p><p>${esc(r.overall_summary)}</p><p class="mu">${esc(r.caution_advice)}</p><button class="p" id="pAgain">เล่นอีกครั้ง</button></div>`;
+  $('#pAgain').onclick = () => { G = null; $('#pmsgs').innerHTML = ''; $('#pres').innerHTML = ''; $('#pplay').classList.add('hide'); $('#psetup').classList.remove('hide'); };
+  loadHist();
+}
+async function loadHist() {
+  const { data: { user } } = await sb.auth.getUser();
+  const { data: me } = await sb.from('users').select('id').eq('auth_id', user.id).maybeSingle();
+  const { data, error } = await sb.from('simulation_results')
+    .select('id,score,risk_level,completed_at,scam_scenarios(title)').eq('user_id', me?.id ?? -1).order('completed_at', { ascending: false }).limit(20);
+  $('#hist').innerHTML = error ? `<p class="err">${esc(error.message)}</p>` : !data.length ? '<p class="mu">ยังไม่มีประวัติการเล่น</p>' :
+    `<table><thead><tr><th>ID</th><th>สถานการณ์</th><th>คะแนน</th><th>ความเสี่ยง</th><th>เวลา</th><th></th></tr></thead><tbody>${data.map(r =>
+      `<tr><td>${r.id}</td><td>${esc(r.scam_scenarios?.title)}</td><td>${r.score}</td><td>${esc(r.risk_level)}</td><td>${esc(String(r.completed_at).slice(0, 16).replace('T', ' '))}</td><td><button onclick="delRes(${r.id})">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+}
+window.delRes = async id => {
+  if (!confirm('ลบผลการเล่น #' + id + ' ?')) return;
+  await sb.from('simulation_chat_logs').delete().eq('result_id', id);
+  await sb.from('simulation_results').delete().eq('id', id).select();
+  loadHist();
 };
 
 // ---------- Chat (เรียก Edge Function ชื่อ "chat") ----------
