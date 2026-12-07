@@ -69,6 +69,7 @@ pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;font-size
 #pmsgs{max-height:55vh;overflow:auto}
 nav{position:sticky;top:0;z-index:5}
 .user{color:#cfdcff;font-size:13px;padding:0 6px;white-space:nowrap}
+.why{margin:-4px 0 10px;font-size:13px}.ins{margin:8px 0 0;font-size:13px;font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:#fff;color:var(--tx);border-radius:16px;padding:14px 18px}.kpi b{display:block;font-size:28px;line-height:1.2}.kpi span{color:var(--mu);font-size:13px}
 .badge2{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:500}
@@ -102,18 +103,7 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
   <div class="pills"><span>แก๊งคอลเซ็นเตอร์แอบอ้างเจ้าหน้าที่รัฐ</span><span>หลอกให้รักแล้วโอนเงิน</span><span>SMS/ลิงก์ปลอมขโมยข้อมูล</span><span>แอปดูดเงิน/รีโมตมือถือ</span><span>ซื้อขายสินค้าออนไลน์</span><span>แอบอ้างเป็นคนรู้จักยืมเงิน</span><span>หลอกลงทุน</span><span>เงินกู้ออนไลน์ปลอม</span><span>พัสดุตกค้าง/ขนส่งปลอม</span><span>หลอกทำงานออนไลน์</span></div>
 </div></section>
 
-<!-- Auth -->
-<section id="authv" class="hide"><div class="ac">
-  <div class="logo"><svg class="i"><use href="#ic-shield"/></svg></div>
-  <h2 id="at">เข้าสู่ระบบ scam-simulation</h2><p class="s">ฝึกรับมือมิจฉาชีพในสภาพแวดล้อมที่ปลอดภัย</p>
-  <div class="fld hide" id="fnw"><label>ชื่อ-นามสกุล</label><input id="fn" placeholder="ชื่อของคุณ"></div>
-  <div class="fld"><label>อีเมล</label><input id="em" type="email" placeholder="example@email.com"></div>
-  <div class="fld"><label>รหัสผ่าน</label><div class="in"><input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)"><button class="eye" id="eye" type="button"><svg class="i"><use href="#ic-eye"/></svg></button></div></div>
-  <button class="bp" id="go">เข้าสู่ระบบ</button>
-  <p class="err" id="am"></p>
-  <p class="ft"><span id="swt">ยังไม่มีบัญชี?</span> <button class="lk" id="sw">สมัครสมาชิก</button></p>
-  <p class="ft" style="margin-top:8px"><button class="lk" id="back" style="font-weight:400;color:var(--mu)">← กลับหน้าแรก</button></p>
-</div></section>
+
 
 <!-- App -->
 <section id="app" class="hide">
@@ -134,11 +124,19 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
       <div class="card"><h3>ประวัติการเล่นของฉัน</h3><div id="hist" class="sc"></div></div>
     </div>
     <div id="dash" class="hide">
+      <div class="card"><h3>Dashboard นี้ทำเพื่ออะไร</h3>
+        <p class="mu" style="margin:0 0 8px"><b>วัตถุประสงค์:</b> วัดว่าผู้ใช้ "รู้ทันมิจฉาชีพ" มากน้อยแค่ไหน จากผลการเล่นเกมจำลอง เพื่อหาว่ากลโกงแบบใดคนยังหลงเชื่อมากที่สุด และควรเตือนภัยเรื่องไหนก่อน</p>
+        <p class="mu" style="margin:0"><b>วิเคราะห์อะไร:</b> (1) ภาพรวมจำนวนการเล่นและคะแนน (2) สถานการณ์ที่คนหลงเชื่อมากที่สุด (3) ระดับความยากสอดคล้องกับคะแนนจริงหรือไม่ (4) แนวโน้มรายวัน (5) ผู้เล่นที่เล่นบ่อย</p></div>
       <div class="kpis" id="kpis"></div>
-      <div class="card"><h3>สถานการณ์ที่ผู้ใช้หลงเชื่อมากที่สุด (% High risk)</h3><div id="bars"></div></div>
-      <div class="card"><h3>ระดับความเสี่ยงรายสถานการณ์ <small>(v_risk_level_by_scenario)</small></h3><div id="v2"></div></div>
-      <div class="card"><h3>สรุปตามหมวดและระดับความยาก <small>(v_scenario_difficulty_summary)</small></h3><div id="v3"></div></div>
-      <div class="card"><h3>ผู้เล่นที่เล่นมากที่สุด 10 อันดับ <small>(v_user_simulation_stats)</small></h3><div id="v1"></div></div>
+      <div class="card"><h3>สถานการณ์ที่ผู้ใช้หลงเชื่อมากที่สุด (% High risk)</h3><p class="mu why">ตอบคำถาม: กลโกงแบบไหนอันตรายที่สุด ควรออกบทความเตือนภัยก่อน</p><div id="bars"></div><p class="mu ins" id="i1"></p></div>
+      <div class="card"><h3>แนวโน้มการเล่นรายวัน <small>(v_daily_plays)</small></h3><p class="mu why">ตอบคำถาม: มีคนเล่นมากขึ้นหรือไม่ และคะแนนเฉลี่ยดีขึ้นตามเวลาหรือเปล่า</p><div id="daily"></div></div>
+      <div class="card"><h3>ระดับความเสี่ยงรายสถานการณ์ <small>(v_risk_level_by_scenario)</small></h3><p class="mu why">ตอบคำถาม: ในแต่ละสถานการณ์ มีคนเสี่ยงต่ำ/กลาง/สูงกี่คน</p><div id="v2"></div></div>
+      <div class="card"><h3>สรุปตามหมวดและระดับความยาก <small>(v_scenario_difficulty_summary)</small></h3><p class="mu why">ตอบคำถาม: ระดับ Easy/Medium/Hard ได้คะแนนต่างกันจริงหรือไม่ และคะแนนกระจายมากแค่ไหน (ส่วนเบี่ยงเบนมาตรฐาน)</p><div id="v3"></div></div>
+      <div class="card"><h3>ผู้เล่นที่เล่นมากที่สุด 10 อันดับ <small>(v_user_simulation_stats)</small></h3><p class="mu why">ตอบคำถาม: ใครฝึกบ่อยที่สุด และผลเป็นอย่างไร (ชื่อผู้เล่นปิดไว้สำหรับผู้ที่ไม่ใช่ผู้ดูแล)</p><div id="v1"></div></div>
+      <div class="card"><h3>เพิ่มและลบข้อมูล</h3>
+        <p class="mu why">เพิ่มข้อมูล = เล่นเกมเพิ่ม (ระบบบันทึกผลลงฐานข้อมูลให้) · ลบข้อมูล = ลบผลการเล่นของตัวเองได้จากตารางด้านล่าง</p>
+        <div class="row"><button class="p" id="addPlay" style="flex:0 0 auto">+ เพิ่มข้อมูล: เล่นเกมใหม่</button><button id="mgSc" class="hide" style="flex:0 0 auto">จัดการสถานการณ์ (เพิ่ม/แก้ไข/ลบ)</button></div>
+        <div id="hist2" class="sc"></div></div>
     </div>
     <div id="sc" class="hide">
       <div class="card"><h3 id="ft">เพิ่มสถานการณ์</h3>
@@ -183,31 +181,13 @@ const tbl = (r, nice) => r && r.length
   : '<p class="mu">ไม่มีข้อมูล</p>';
 
 // ---------- หน้า Landing / Auth ----------
-let mode = 'login';
-const view = v => ['land','authv','app'].forEach(i => $('#'+i).classList.toggle('hide', i !== v));
-function setMode(m) {
-  mode = m; const L = m === 'login';
-  $('#at').textContent = L ? 'เข้าสู่ระบบ scam-simulation' : 'สมัครสมาชิก scam-simulation';
-  $('#go').textContent = L ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
-  $('#swt').textContent = L ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?';
-  $('#sw').textContent = L ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
-  $('#fnw').classList.toggle('hide', L); $('#am').textContent = '';
-}
-// ล็อกอิน/สมัครทำที่เว็บหลัก (ของเพื่อน) แล้วส่ง session มาที่นี่ ดู ssoFromHash ด้านล่าง
-const MAIN_SITE = 'https://scamdatamarketplace.vercel.app/';
-
-$('#sw').onclick = () => setMode(mode === 'login' ? 'signup' : 'login');
-$('#back').onclick = () => view('land');
-$('#eye').onclick = () => { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
-$('#go').onclick = async () => {
-  const email = $('#em').value.trim(), password = $('#pw').value; $('#am').textContent = '';
-  const r = mode === 'login'
-    ? await sb.auth.signInWithPassword({ email, password })
-    : await sb.auth.signUp({ email, password, options: { data: { full_name: $('#fn').value.trim() } } });
-  if (r.error) return $('#am').textContent = r.error.message;
-  if (!r.data.session) $('#am').textContent = 'สมัครสำเร็จ กรุณายืนยันอีเมลแล้วเข้าสู่ระบบ';
+const view = v => ['land','app'].forEach(i => $('#'+i).classList.toggle('hide', i !== v));
+// ล็อกอิน/สมัครทำที่เว็บกลาง (scamdatamarketplace) แล้วส่ง session ต่อท้าย URL มาที่นี่ (ดู ssoFromHash)
+const LOGIN_URL = 'https://scamdatamarketplace.vercel.app/login.html?side=game';
+$('#out').onclick = async () => {
+  await sb.auth.signOut({ scope: 'local' });
+  location.href = LOGIN_URL + '&logout=1';   // เว็บกลางจะออกจากระบบให้ทั้งสองเว็บ
 };
-$('#out').onclick = async () => { await sb.auth.signOut(); location.href = MAIN_SITE; };
 
 // แถวใน public.users ถูกสร้างอัตโนมัติโดย trigger on_auth_user_created ของฐานข้อมูล จึงไม่ต้อง insert จากหน้าเว็บ
 // หมายเหตุ: ห้ามเรียก Supabase แบบ await ภายใน callback นี้ (จะค้าง) จึงเลื่อนไปทำหลัง callback จบด้วย setTimeout
@@ -225,7 +205,7 @@ $('#out').onclick = async () => { await sb.auth.signOut(); location.href = MAIN_
 if (!/access_token=/.test(location.hash)) {
   setTimeout(async () => {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) location.replace(MAIN_SITE);
+    if (!session) location.replace(LOGIN_URL);
   }, 800);
 }
 
@@ -271,20 +251,32 @@ document.querySelectorAll('.t').forEach(b => b.onclick = () => show(b.dataset.t)
 
 // ---------- Dashboard (อ่านจาก View) ----------
 async function loadDash() {
-  const [a, b, c] = await Promise.all([
-    sb.from('v_user_simulation_stats').select('*').order('total_attempts', { ascending: false }),
+  const [a, b, c, k, d] = await Promise.all([
+    sb.from('v_user_simulation_stats').select('*').order('total_attempts', { ascending: false }).limit(10),
     sb.from('v_risk_level_by_scenario').select('*').order('high_risk_pct', { ascending: false }).limit(10),
-    sb.from('v_scenario_difficulty_summary').select('*').order('category_name')
+    sb.from('v_scenario_difficulty_summary').select('*').order('category_name'),
+    sb.from('v_dashboard_kpi').select('*').maybeSingle(),
+    sb.from('v_daily_plays').select('*').order('play_date', { ascending: false }).limit(14)
   ]);
   const R = (x, el) => $(el).innerHTML = x.error ? `<p class="err">${esc(x.error.message)}</p>` : tbl(x.data, true);
-  R({ error: a.error, data: (a.data || []).slice(0, 10) }, '#v1'); R(b, '#v2'); R(c, '#v3');
-  const U = a.data || [], P = U.reduce((x, r) => x + Number(r.total_attempts), 0), hi = U.reduce((x, r) => x + Number(r.high_risk_count), 0);
-  const avg = P ? U.reduce((x, r) => x + r.avg_score * r.total_attempts, 0) / P : 0;
-  $('#kpis').innerHTML = [['จำนวนผู้เล่น', U.length], ['เล่นทั้งหมด (ครั้ง)', P], ['คะแนนเฉลี่ย', avg.toFixed(1)], ['สัดส่วนเสี่ยงสูง', P ? (100 * hi / P).toFixed(1) + '%' : '-']]
+  R(a, '#v1'); R(b, '#v2'); R(c, '#v3');
+  const K = k.data || {};
+  $('#kpis').innerHTML = k.error ? `<p class="err">${esc(k.error.message)} (ต้องรัน 05_views_dashboard.sql)</p>` :
+    [['จำนวนผู้เล่น', K.total_players ?? 0], ['เล่นทั้งหมด (ครั้ง)', K.total_plays ?? 0], ['คะแนนเฉลี่ย', K.avg_score ?? 0], ['สัดส่วนเสี่ยงสูง (%)', K.high_risk_pct ?? 0]]
     .map(([l, v]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  const top = (b.data || [])[0];
   $('#bars').innerHTML = (b.data || []).slice(0, 8).map(r =>
     `<div class="bar"><span>${esc(r.scenario_title)}</span><span class="tr"><i style="width:${r.high_risk_pct || 0}%"></i></span><b>${r.high_risk_pct ?? 0}%</b></div>`).join('');
+  $('#i1').textContent = top ? `สรุป: "${top.scenario_title}" (${top.category_name}) มีคนหลงเชื่อสูงสุด ${top.high_risk_pct}% ควรเตือนภัยเรื่องนี้ก่อน` : '';
+  const days = (d.data || []).slice().reverse();
+  $('#daily').innerHTML = d.error ? `<p class="err">${esc(d.error.message)} (ต้องรัน 05_views_dashboard.sql)</p>` : days.map(r =>
+    `<div class="bar"><span>${esc(String(r.play_date))}</span><span class="tr"><i style="width:${r.avg_score || 0}%"></i></span><b>${r.avg_score}</b><span class="mu" style="grid-column:2/4;margin-top:-4px">เล่น ${r.total_plays} ครั้ง · เสี่ยงสูง ${r.high_risk_count} ครั้ง</span></div>`).join('') +
+    '<p class="mu" style="margin:6px 0 0;font-size:12px">แถบ = คะแนนเฉลี่ยของวันนั้น (เต็ม 100)</p>';
+  $('#mgSc').classList.toggle('hide', !isStaff);
+  loadHist();
 }
+$('#addPlay').onclick = () => show('play');
+$('#mgSc').onclick = () => show('sc');
 
 // ---------- CRUD: scam_scenarios ----------
 let cats = [], rows = {}, editId = null;
@@ -386,14 +378,16 @@ async function loadHist() {
   const { data: me } = await sb.from('users').select('id').eq('auth_id', user.id).maybeSingle();
   const { data, error } = await sb.from('simulation_results')
     .select('id,score,risk_level,completed_at,scam_scenarios(title)').eq('user_id', me?.id ?? -1).order('completed_at', { ascending: false }).limit(20);
-  $('#hist').innerHTML = error ? `<p class="err">${esc(error.message)}</p>` : !data.length ? '<p class="mu">ยังไม่มีประวัติการเล่น</p>' :
+  const hh = error ? `<p class="err">${esc(error.message)}</p>` : !data.length ? '<p class="mu">ยังไม่มีประวัติการเล่น</p>' :
     `<table><thead><tr><th>ID</th><th>สถานการณ์</th><th>คะแนน</th><th>ความเสี่ยง</th><th>เวลา</th><th></th></tr></thead><tbody>${data.map(r =>
       `<tr><td>${r.id}</td><td>${esc(r.scam_scenarios?.title)}</td><td>${r.score}</td><td><span class="badge2 b-${String(r.risk_level).toLowerCase()}">${esc(r.risk_level)}</span></td><td>${esc(String(r.completed_at).slice(0, 16).replace('T', ' '))}</td><td><button onclick="delRes(${r.id})">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+  $('#hist').innerHTML = hh; $('#hist2').innerHTML = hh;
 }
 window.delRes = async id => {
   if (!confirm('ลบผลการเล่น #' + id + ' ?')) return;
-  await sb.from('simulation_chat_logs').delete().eq('result_id', id);
-  await sb.from('simulation_results').delete().eq('id', id).select();
+  const e1 = (await sb.from('simulation_chat_logs').delete().eq('result_id', id)).error;
+  const r2 = await sb.from('simulation_results').delete().eq('id', id).select();
+  if (e1 || r2.error || !r2.data?.length) alert('ลบไม่สำเร็จ: ' + (e1?.message || r2.error?.message || 'ไม่มีสิทธิ์ลบรายการนี้'));
   loadHist();
 };
 
