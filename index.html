@@ -89,7 +89,7 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
   <span class="badge"><svg class="i"><use href="#ic-shield"/></svg>AI-Powered Scam Simulation</span>
   <h1>ฝึกรับมือมิจฉาชีพ<br><span>ก่อนเจอของจริง</span></h1>
   <p class="sub">ระบบจำลองสถานการณ์มิจฉาชีพออนไลน์ ให้คุณฝึกตัดสินใจในสภาพแวดล้อมที่ปลอดภัย พร้อมวิเคราะห์ผลและถามข้อมูลจากฐานข้อมูลได้ด้วยภาษาธรรมชาติ</p>
-  <div class="cta"><button class="b1" id="lSign">เริ่มฝึกทักษะฟรี</button><button class="b2" id="lLog">เข้าสู่ระบบ</button></div>
+  <div class="cta"><p class="sub" style="margin:0">กำลังเข้าสู่เกม…</p></div>
   <div class="feats">
     <div class="f"><div class="ic"><svg class="i"><use href="#ic-chat"/></svg></div><h3>ถามข้อมูลด้วยภาษาไทย</h3><p>แชทเชื่อม LLM กับฐานข้อมูลจริง แสดง SQL และตารางผลลัพธ์เป็นหลักฐาน</p></div>
     <div class="f"><div class="ic"><svg class="i"><use href="#ic-shield"/></svg></div><h3>ปลอดภัย 100%</h3><p>ฝึกในสภาพแวดล้อมจำลอง ไม่มีความเสี่ยงทางการเงินหรือข้อมูลส่วนตัวจริง</p></div>
@@ -195,8 +195,7 @@ function setMode(m) {
 }
 // ล็อกอิน/สมัครทำที่เว็บหลัก (ของเพื่อน) แล้วส่ง session มาที่นี่ ดู ssoFromHash ด้านล่าง
 const MAIN_SITE = 'https://scamdatamarketplace.vercel.app/';
-$('#lSign').onclick = () => { location.href = MAIN_SITE; };
-$('#lLog').onclick = () => { location.href = MAIN_SITE; };
+
 $('#sw').onclick = () => setMode(mode === 'login' ? 'signup' : 'login');
 $('#back').onclick = () => view('land');
 $('#eye').onclick = () => { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
@@ -222,10 +221,21 @@ $('#out').onclick = async () => { await sb.auth.signOut(); location.href = MAIN_
   sb.auth.setSession({ access_token: at, refresh_token: rt }).catch(() => {});
 })();
 
+// ไม่มีหน้า login ในเว็บนี้: ถ้าไม่มี session และไม่มี token มากับลิงก์ -> ส่งกลับไปล็อกอินที่เว็บหลัก
+if (!/access_token=/.test(location.hash)) {
+  setTimeout(async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) location.replace(MAIN_SITE);
+  }, 800);
+}
+
 sb.auth.onAuthStateChange((_e, s) => {
   if (s) {
-    view('app');
-    setTimeout(async () => { await checkStaff(); show('play'); }, 0);
+    // มี session แล้ว: ให้อยู่หน้าแรกก่อน แล้วให้ผู้เล่นกดปุ่มเข้าเล่นเอง
+    if ($('#app').classList.contains('hide')) {
+      $('.cta').innerHTML = '<button class="b1" id="lEnter">เริ่มฝึกทักษะ</button>';
+      $('#lEnter').onclick = () => { view('app'); setTimeout(async () => { await checkStaff(); show('play'); }, 0); };
+    }
   } else {
     isStaff = false;
     if (!$('#app').classList.contains('hide')) view('land');
