@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>scam-simulation</title>
+<title>Scam-Simulation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -107,7 +107,7 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
 
 <!-- App -->
 <section id="app" class="hide">
-  <nav><b><svg class="i"><use href="#ic-shield"/></svg>scam-simulation</b><span class="user" id="who"></span>
+  <nav><b><svg class="i"><use href="#ic-shield"/></svg>Scam-Simulation</b><span class="user" id="who"></span>
     <button class="t on" data-t="play">เล่นจำลอง</button><button class="t" data-t="dash">Dashboard</button><button class="t" data-t="sc">สถานการณ์ (CRUD)</button><button class="t" data-t="chat">แชทถามข้อมูล</button><button id="out">ออกจากระบบ</button></nav>
   <main>
     <div id="play" class="hide">
@@ -124,6 +124,17 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
       <div class="card"><h3>ประวัติการเล่นของฉัน</h3><div id="hist" class="sc"></div></div>
     </div>
     <div id="dash" class="hide">
+    <div class="row" style="margin-bottom:10px"><button id="swMine" style="flex:0 0 auto">Dashboard ของฉัน</button><button id="swAll" style="flex:0 0 auto">ภาพรวมทุกคน</button></div>
+    <div id="dMine" class="hide">
+      <div class="card"><h3>Dashboard ของฉัน ทำเพื่ออะไร</h3>
+        <p class="mu" style="margin:0 0 8px"><b>วัตถุประสงค์:</b> ให้ผู้เล่นประเมินตัวเองว่า "รู้ทันมิจฉาชีพ" แค่ไหน และควรฝึกเรื่องไหนเพิ่ม</p>
+        <p class="mu" style="margin:0"><b>วิเคราะห์อะไร:</b> (1) คะแนนและจำนวนครั้งที่ฉันเล่น (2) คะแนนของฉันเทียบค่าเฉลี่ยของทุกคน (3) พัฒนาการรอบล่าสุด (4) หมวดและระดับที่ฉันยังอ่อน</p></div>
+      <div class="kpis" id="mKpis"></div>
+      <div class="card"><h3>พัฒนาการของฉัน (10 ครั้งล่าสุด)</h3><p class="mu why">ตอบคำถาม: คะแนนของฉันดีขึ้นเมื่อเล่นมากขึ้นหรือไม่</p><div id="mTrend"></div></div>
+      <div class="card"><h3>คะแนนเฉลี่ยของฉันแยกตามหมวด</h3><p class="mu why">ตอบคำถาม: ฉันหลงเชื่อกลโกงหมวดไหนง่ายที่สุด (แถบสั้น = ควรฝึกเพิ่ม)</p><div id="mCat"></div><p class="mu ins" id="mIns"></p></div>
+      <div class="card"><h3>คะแนนเฉลี่ยของฉันแยกตามระดับความยาก</h3><p class="mu why">ตอบคำถาม: ฉันรับมือระดับ Easy / Medium / Hard ได้ต่างกันแค่ไหน</p><div id="mDif"></div></div>
+    </div>
+    <div id="dAll">
       <div class="card"><h3>Dashboard นี้ทำเพื่ออะไร</h3>
         <p class="mu" style="margin:0 0 8px"><b>วัตถุประสงค์:</b> วัดว่าผู้ใช้ "รู้ทันมิจฉาชีพ" มากน้อยแค่ไหน จากผลการเล่นเกมจำลอง เพื่อหาว่ากลโกงแบบใดคนยังหลงเชื่อมากที่สุด และควรเตือนภัยเรื่องไหนก่อน</p>
         <p class="mu" style="margin:0"><b>วิเคราะห์อะไร:</b> (1) ภาพรวมจำนวนการเล่นและคะแนน (2) สถานการณ์ที่คนหลงเชื่อมากที่สุด (3) ระดับความยากสอดคล้องกับคะแนนจริงหรือไม่ (4) แนวโน้มรายวัน (5) ผู้เล่นที่เล่นบ่อย</p></div>
@@ -133,6 +144,7 @@ footer{text-align:center;color:#9fb0e0;font-size:13px;padding:24px 12px}
       <div class="card"><h3>ระดับความเสี่ยงรายสถานการณ์ <small>(v_risk_level_by_scenario)</small></h3><p class="mu why">ตอบคำถาม: ในแต่ละสถานการณ์ มีคนเสี่ยงต่ำ/กลาง/สูงกี่คน</p><div id="v2"></div></div>
       <div class="card"><h3>สรุปตามหมวดและระดับความยาก <small>(v_scenario_difficulty_summary)</small></h3><p class="mu why">ตอบคำถาม: ระดับ Easy/Medium/Hard ได้คะแนนต่างกันจริงหรือไม่ และคะแนนกระจายมากแค่ไหน (ส่วนเบี่ยงเบนมาตรฐาน)</p><div id="v3"></div></div>
       <div class="card"><h3>ผู้เล่นที่เล่นมากที่สุด 10 อันดับ <small>(v_user_simulation_stats)</small></h3><p class="mu why">ตอบคำถาม: ใครฝึกบ่อยที่สุด และผลเป็นอย่างไร (ชื่อผู้เล่นปิดไว้สำหรับผู้ที่ไม่ใช่ผู้ดูแล)</p><div id="v1"></div></div>
+    </div>
       <div class="card"><h3>เพิ่มและลบข้อมูล</h3>
         <p class="mu why">เพิ่มข้อมูล = เล่นเกมเพิ่ม (ระบบบันทึกผลลงฐานข้อมูลให้) · ลบข้อมูล = ลบผลการเล่นของตัวเองได้จากตารางด้านล่าง</p>
         <div class="row"><button class="p" id="addPlay" style="flex:0 0 auto">+ เพิ่มข้อมูล: เล่นเกมใหม่</button><button id="mgSc" class="hide" style="flex:0 0 auto">จัดการสถานการณ์ (เพิ่ม/แก้ไข/ลบ)</button></div>
@@ -250,7 +262,43 @@ function show(t) {
 document.querySelectorAll('.t').forEach(b => b.onclick = () => show(b.dataset.t));
 
 // ---------- Dashboard (อ่านจาก View) ----------
+
+// ---------- Dashboard ของฉัน (อ่านจาก v_play_results เฉพาะแถวของตัวเอง) ----------
+let dView = null;
+function setDView(v) {
+  dView = v;
+  $('#dMine').classList.toggle('hide', v !== 'mine'); $('#dAll').classList.toggle('hide', v !== 'all');
+  $('#swMine').classList.toggle('p', v === 'mine'); $('#swAll').classList.toggle('p', v === 'all');
+}
+$('#swMine').onclick = () => setDView('mine'); $('#swAll').onclick = () => setDView('all');
+const avgBy = (rows, key) => { const g = {}; rows.forEach(r => { (g[r[key]] = g[r[key]] || []).push(+r.score); });
+  return Object.entries(g).map(([k, v]) => ({ k, n: v.length, avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 })); };
+const barRow = (l, pct, v, sub) => `<div class="bar"><span>${esc(l)}</span><span class="tr"><i style="width:${pct}%"></i></span><b>${v}</b>${sub ? `<span class="mu" style="grid-column:2/4;margin-top:-4px">${sub}</span>` : ''}</div>`;
+async function loadMine() {
+  const { data: { user } } = await sb.auth.getUser();
+  const { data: me } = await sb.from('users').select('id').eq('auth_id', user.id).maybeSingle();
+  const [pr, kk] = await Promise.all([
+    sb.from('v_play_results').select('result_id,scenario_title,category_name,difficulty_level,score,risk_level,completed_at').eq('user_id', me?.id ?? -1).order('completed_at', { ascending: true }),
+    sb.from('v_dashboard_kpi').select('avg_score').maybeSingle()]);
+  if (pr.error) return $('#mKpis').innerHTML = `<p class="err">${esc(pr.error.message)}</p>`;
+  const rs = pr.data || [], n = rs.length;
+  if (!n) { $('#mKpis').innerHTML = '<div class="card" style="grid-column:1/-1"><p class="mu" style="margin:0">ยังไม่มีผลการเล่น กดแท็บ "เล่นจำลอง" เพื่อเริ่มฝึก แล้วกลับมาดูผลของตัวเองที่นี่</p></div>';
+    ['#mTrend', '#mCat', '#mDif'].forEach(i => $(i).innerHTML = ''); $('#mIns').textContent = ''; return; }
+  const sc = rs.map(r => +r.score), avg = Math.round(sc.reduce((a, b) => a + b, 0) / n * 10) / 10, all = kk.data?.avg_score;
+  const high = rs.filter(r => r.risk_level === 'High').length;
+  $('#mKpis').innerHTML = [['เล่นทั้งหมด (ครั้ง)', n], ['คะแนนเฉลี่ยของฉัน', avg], ['คะแนนสูงสุด', Math.max(...sc)], ['เสี่ยงสูง (ครั้ง)', high]]
+    .map(([l, v]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#mTrend').innerHTML = rs.slice(-10).map(r => barRow(String(r.completed_at).slice(5, 16).replace('T', ' '), r.score, r.score, esc(r.scenario_title))).join('') +
+    (all != null ? `<p class="mu" style="margin:6px 0 0;font-size:12px">ค่าเฉลี่ยของฉัน ${avg} · ค่าเฉลี่ยของทุกคน ${all} (${avg >= all ? 'สูงกว่า' : 'ต่ำกว่า'}ค่าเฉลี่ยรวม)</p>` : '');
+  const cat = avgBy(rs, 'category_name').sort((a, b) => a.avg - b.avg);
+  $('#mCat').innerHTML = cat.map(c => barRow(c.k, c.avg, c.avg, `เล่น ${c.n} ครั้ง`)).join('');
+  $('#mIns').textContent = `สรุป: หมวด "${cat[0].k}" คะแนนเฉลี่ยต่ำสุด (${cat[0].avg}) ควรฝึกเพิ่มก่อน` + (cat.length > 1 ? ` ส่วน "${cat[cat.length - 1].k}" ทำได้ดีที่สุด (${cat[cat.length - 1].avg})` : '');
+  const order = { Easy: 0, Medium: 1, Hard: 2 };
+  $('#mDif').innerHTML = avgBy(rs, 'difficulty_level').sort((a, b) => order[a.k] - order[b.k]).map(c => barRow(c.k, c.avg, c.avg, `เล่น ${c.n} ครั้ง`)).join('');
+}
 async function loadDash() {
+  loadMine();
+  if (dView === null) setDView(isStaff ? 'all' : 'mine');
   const [a, b, c, k, d] = await Promise.all([
     sb.from('v_user_simulation_stats').select('*').order('total_attempts', { ascending: false }).limit(10),
     sb.from('v_risk_level_by_scenario').select('*').order('high_risk_pct', { ascending: false }).limit(10),
