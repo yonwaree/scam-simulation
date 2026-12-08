@@ -1,5 +1,5 @@
 -- =====================================================================
--- 04_views_extra.sql   (ยังไม่ได้ทดสอบกับฐานข้อมูลจริง — รันแล้วทดสอบตามท้ายไฟล์)
+-- 04_views_extra.sql
 -- 1) v_play_results : ข้อมูลระดับ "รายครั้งที่เล่น" ใช้หาค่าเฉลี่ยที่ถูกต้อง (AVG(score))
 --    แทนการเอา avg_score ของ view สรุปมาเฉลี่ยซ้ำ (average of averages)
 -- 2) ซ่อนชื่อผู้เล่นสำหรับผู้ที่ไม่ใช่ staff ใน v_user_simulation_stats และ v_play_results
@@ -28,6 +28,7 @@ JOIN public.scam_scenarios s ON s.id = r.scenario_id
 JOIN public.scam_categories c ON c.id = s.category_id;
 
 -- ปิดชื่อใน view สถิติผู้เล่น (คอลัมน์และชนิดข้อมูลเดิมทั้งหมด)
+DROP VIEW IF EXISTS public.v_user_simulation_stats;
 CREATE OR REPLACE VIEW public.v_user_simulation_stats AS
 SELECT
   u.id                                   AS user_id,
