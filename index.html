@@ -407,11 +407,32 @@ async function ask() {
     const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
     const hasSql = j.sql && j.sql !== '-';
     const st = (j.steps || []).map((x, i) => `<li>${esc(x.tool)}${x.sql ? ': <code>' + esc(x.sql) + '</code>' : ''}${x.rows != null ? ' → ' + x.rows + ' แถว' : ''}${x.error ? ' ⚠️ ' + esc(x.error) : ''}</li>`).join('');
+    // staff เห็นครบ (ขั้นตอน/SQL/ตาราง) ส่วนผู้เล่นทั่วไปเห็นข้อความตอบ และเห็นตารางเฉพาะเมื่อถามหาตารางเอง
+    const wantTable = isStaff || /ตาราง|table|ลิสต์|list|รายการ/i.test(q);
     w.innerHTML = `<p style="margin:0 0 6px">${esc(j.answer)}</p>` +
-      (st ? `<details><summary>ขั้นตอนที่ agent ทำ (${j.steps.length})</summary><ol style="margin:6px 0;padding-left:20px;font-size:13px">${st}</ol></details>` : '') +
-      (hasSql ? `<details><summary>SQL ล่าสุดที่รัน</summary><pre>${esc(j.sql)}</pre></details>` : '') +
-      (hasSql ? tbl(j.rows) : '');
+      (isStaff && st ? `<details><summary>ขั้นตอนที่ agent ทำ (${j.steps.length})</summary><ol style="margin:6px 0;padding-left:20px;font-size:13px">${st}</ol></details>` : '') +
+      (isStaff && hasSql ? `<details><summary>SQL ล่าสุดที่รัน</summary><pre>${esc(j.sql)}</pre></details>` : '') +
+      (wantTable && hasSql ? tbl(j.rows) : '');
+    if (isStaff && j.draft && j.draft.title) showDraft(w, j.draft);
   } catch (e) { w.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+// ร่างสถานการณ์จาก AI: ยังไม่บันทึก ต้องให้ admin กดยืนยันเอง (เขียนผ่าน RLS ของ staff)
+async function showDraft(w, d) {
+  if (!cats.length) cats = (await sb.from('scam_categories').select('id,name').order('name')).data || [];
+  const cn = (cats.find(c => c.id === d.category_id) || {}).name || ('หมวด #' + d.category_id);
+  const box = document.createElement('div');
+  box.style.cssText = 'margin-top:8px;padding:10px;border:1px dashed #4f6eff;border-radius:10px;background:#f4f6ff';
+  box.innerHTML = `<b>ร่างสถานการณ์ (ยังไม่บันทึก)</b><div style="font-size:14px;margin:6px 0"><div>ชื่อ: ${esc(d.title)}</div><div>หมวด: ${esc(cn)} · ระดับ: ${esc(d.difficulty_level)}</div><div>รายละเอียด: ${esc(d.description)}</div></div><button class="bs">บันทึกสถานการณ์นี้</button> <button class="bc">ยกเลิก</button><span class="mu" style="margin-left:8px"></span>`;
+  w.appendChild(box);
+  const msg = box.querySelector('span');
+  box.querySelector('.bc').onclick = () => box.remove();
+  box.querySelector('.bs').onclick = async e => {
+    e.target.disabled = true;
+    const { data, error } = await sb.from('scam_scenarios').insert({ category_id: d.category_id, difficulty_level: d.difficulty_level, title: d.title, description: d.description }).select();
+    if (error || !data || !data.length) { msg.textContent = 'บันทึกไม่ได้: ' + (error ? error.message : 'ไม่มีสิทธิ์'); e.target.disabled = false; return; }
+    msg.textContent = 'บันทึกแล้ว (ID ' + data[0].id + ')'; box.querySelector('.bc').remove(); loadSc();
+  };
 }
 ['ผู้ใช้ที่เล่นมากที่สุด 5 คน', 'สถานการณ์ไหนมีคนหลงเชื่อมากที่สุด', 'คะแนนเฉลี่ยแยกตามหมวด', 'ผลการเล่นของฉันเป็นอย่างไร'].forEach(t => {
   const c = document.createElement('span'); c.className = 'chip'; c.textContent = t; c.onclick = () => { $('#q').value = t; ask(); }; $('#chips').appendChild(c);
